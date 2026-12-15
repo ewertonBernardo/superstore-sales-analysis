@@ -1,4 +1,13 @@
 WITH 
+	/* limpeza, tipagem e padronização dos nomes de atributos:
+	   - remoção de espaços e uso de letras maiúsculas nos IDs
+	   - remoção de espaços e uso de iniciais maiúsculas nos atributos
+	  textuais, exceto nos produtos para não alterar nomes como,
+	  por exemplo, 'USB'.
+	   - tipagem dos atributos de data
+	   - tipagem dos atributos numéricos conforme os tamanhos necessários
+	  para a base de dados
+	*/
 	cleaned_data AS (
 		SELECT DISTINCT
 			TRIM(UPPER("Order ID")) AS order_id,
