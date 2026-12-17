@@ -48,11 +48,25 @@ WITH
 			END AS product_profit_status,
 			ROUND((profit / sales) * 100, 1) AS product_profit_margin				
 		FROM cleaned_data
+	),
+	
+	/* Adição das colunas 21 e 22:
+	   - valor total do pedido (21)
+	   - lucro total do pedido (22)	 
+	 */
+	sales_profit_totals_orders AS (
+		SELECT *,	
+			SUM(sales) OVER (PARTITION BY order_id) AS total_order_sale,
+			SUM(profit) OVER (PARTITION	BY order_id) AS total_order_profit
+		FROM product_status_profit_margin
+			
 	)
 	
 SELECT 
-	product_name,
-	product_profit_status,
-	product_profit_margin
-FROM product_status_profit_margin
+	order_id,
+	sales,
+	profit,
+	total_order_sale,
+	total_order_profit
+FROM sales_profit_totals_orders
 LIMIT 20;
