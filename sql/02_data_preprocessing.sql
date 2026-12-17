@@ -3,11 +3,11 @@ WITH
 	   - remoção de espaços e uso de letras maiúsculas nos IDs
 	   - remoção de espaços e uso de iniciais maiúsculas nos atributos
 	  textuais, exceto nos produtos para não alterar nomes como,
-	  por exemplo, 'USB'.
+	  por exemplo, 'USB'
 	   - tipagem dos atributos de data
 	   - tipagem dos atributos numéricos conforme os tamanhos necessários
 	  para a base de dados
-	*/
+	 */
 	cleaned_data AS (
 		SELECT DISTINCT
 			TRIM(UPPER("Order ID")) AS order_id,
@@ -29,6 +29,30 @@ WITH
 			CAST("Discount" AS NUMERIC(4,2)) AS discount,
 			CAST("Profit" AS NUMERIC(10,2)) AS profit
 		FROM superstore_sales
+	),
+	
+	
+	/* Adição das colunas 19 e 20:
+	   - status do lucro do produto (19) para indicar se
+	  a venda dele foi lucrativa ou se houve prejuízo
+	   - margem de lucro do produto (20) em relação ao 
+	  valor recebido pela sua venda
+	*/
+	product_status_profit_margin AS (
+		SELECT 
+			*,
+			CASE 
+				WHEN profit < 0 THEN 'Loss'
+				WHEN profit > 0 THEN 'Profit'
+				ELSE 'Neutral'
+			END AS product_profit_status,
+			ROUND((profit / sales) * 100, 1) AS product_profit_margin				
+		FROM cleaned_data
 	)
 	
-	SELECT * FROM cleaned_data LIMIT 20;
+SELECT 
+	product_name,
+	product_profit_status,
+	product_profit_margin
+FROM product_status_profit_margin
+LIMIT 20;
