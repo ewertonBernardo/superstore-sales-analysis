@@ -60,13 +60,21 @@ WITH
 			SUM(profit) OVER (PARTITION	BY order_id) AS total_order_profit
 		FROM product_status_profit_margin
 			
+	),
+	
+	-- rank dos pedidos classificados cronologicamente  
+	ranked_orders AS (
+		SELECT
+			*,
+			DENSE_RANK() OVER (
+				ORDER BY order_date, order_id
+			) AS rank_order
+		FROM sales_profit_totals_orders
 	)
 	
 SELECT 
 	order_id,
-	sales,
-	profit,
+	order_date,
 	total_order_sale,
-	total_order_profit
-FROM sales_profit_totals_orders
-LIMIT 20;
+	rank_order
+FROM ranked_orders LIMIT 50;
