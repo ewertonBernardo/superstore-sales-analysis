@@ -54,7 +54,7 @@ WITH
 	   - valor total do pedido (21)
 	   - lucro total do pedido (22)	 
 	 */
-	sales_profit_totals_orders AS (
+	total_sales_profit_orders AS (
 		SELECT *,	
 			SUM(sales) OVER (PARTITION BY order_id) AS total_order_sale,
 			SUM(profit) OVER (PARTITION	BY order_id) AS total_order_profit
@@ -69,7 +69,7 @@ WITH
 			DENSE_RANK() OVER (
 				ORDER BY order_date, order_id
 			) AS rank_order
-		FROM sales_profit_totals_orders
+		FROM total_sales_profit_orders
 	)
 	
 SELECT 
