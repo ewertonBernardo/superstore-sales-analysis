@@ -87,14 +87,28 @@ WITH
 				RANGE BETWEEN 1 PRECEDING AND 1 PRECEDING
 			) AS profit_previous_order
 		FROM ranked_orders
+	),
+	
+	/* Adição da coluna com a variação da margem de lucro (25) 
+	  entre o pedido atual e o pedido anterior
+	   Obs: Na base de dados não há valores de vendas iguais a zero,
+	  por isso não foi feito tratamento da divisão.
+	 */
+	margin_profit_variation AS (
+		SELECT 
+			*,
+			ROUND(
+				(total_order_profit / total_order_sales) -
+				(profit_previous_order / sales_previous_order),
+				2) AS profit_variation
+		FROM previous_orders
 	)
 	
 SELECT
 	order_id,
 	order_date,
 	total_order_sales,
-	sales_previous_order,
 	total_order_profit,
-	profit_previous_order
-FROM previous_orders
+	profit_variation
+FROM margin_profit_variation
 LIMIT 50;
