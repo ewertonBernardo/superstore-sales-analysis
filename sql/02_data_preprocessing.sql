@@ -37,7 +37,7 @@ WITH
 	  a venda dele foi lucrativa ou se houve prejuízo
 	   - margem de lucro do produto (20) em relação ao 
 	  valor recebido pela sua venda
-	*/
+	 */
 	product_status_profit_margin AS (
 		SELECT 
 			*,
@@ -56,7 +56,7 @@ WITH
 	 */
 	total_sales_profit_orders AS (
 		SELECT *,	
-			SUM(sales) OVER (PARTITION BY order_id) AS total_order_sale,
+			SUM(sales) OVER (PARTITION BY order_id) AS total_order_sales,
 			SUM(profit) OVER (PARTITION	BY order_id) AS total_order_profit
 		FROM product_status_profit_margin
 			
@@ -70,11 +70,31 @@ WITH
 				ORDER BY order_date, order_id
 			) AS rank_order
 		FROM total_sales_profit_orders
+	),
+	
+	/* Adição das colunas com o valor da venda do pedido anterior (23)
+	  e do lucro do pedido anterior (24)	 
+	 */	  
+	previous_orders AS (
+		SELECT 
+			*,
+			LAST_VALUE(total_order_sales) OVER (
+				ORDER BY rank_order
+				RANGE BETWEEN 1 PRECEDING AND 1 PRECEDING
+			) AS sales_previous_order,
+			LAST_VALUE(total_order_profit) OVER (
+				ORDER BY rank_order
+				RANGE BETWEEN 1 PRECEDING AND 1 PRECEDING
+			) AS profit_previous_order
+		FROM ranked_orders
 	)
 	
-SELECT 
+SELECT
 	order_id,
 	order_date,
-	total_order_sale,
-	rank_order
-FROM ranked_orders LIMIT 50;
+	total_order_sales,
+	sales_previous_order,
+	total_order_profit,
+	profit_previous_order
+FROM previous_orders
+LIMIT 50;
