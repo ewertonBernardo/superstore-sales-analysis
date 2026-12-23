@@ -52,20 +52,30 @@ WITH
 	        -- Margem padronizada em decimal (ex: 0.1550 = 15.5%)
 	        ROUND(profit / NULLIF(sales, 0), 4) AS product_profit_margin
 	    FROM cleaned_data
-)
+	),
+	
+	-- CTE auxiliar para obter o valor da venda do pedido e o lucro do pedido
+	customer_orders_agg AS (
+	    SELECT 
+	        customer_id,
+	        order_id,
+	        order_date,
+	        SUM(sales) AS order_sales,
+	        SUM(profit) AS order_profit
+	    FROM item_metrics
+	    GROUP BY customer_id, order_id, order_date
+	)
 
-SELECT
-	order_id,
-	ship_mode,
-	shipping_days,
-	product_name,
-	quantity,
-	sales,
-	discount,
-	discount_amount,
-	profit,
-	product_profit_status,
-	product_profit_margin
-FROM item_metrics
-ORDER BY product_name
+SELECT 
+	cd.customer_id,
+	cd.order_id,
+	cd.order_date,
+	cd.sales,
+	co.order_sales,
+	cd.profit,
+	co.order_profit
+FROM cleaned_data cd 
+LEFT JOIN customer_orders_agg co
+	ON cd.order_id = co.order_id
+	AND cd.customer_id = co.customer_id
 LIMIT 20;
