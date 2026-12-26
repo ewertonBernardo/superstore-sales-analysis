@@ -64,18 +64,36 @@ WITH
 	        SUM(profit) AS order_profit
 	    FROM item_metrics
 	    GROUP BY customer_id, order_id, order_date
+	),
+	
+	/* Cálculos relacionados ao histórico do cliente:
+	   - dias desde a última comprar — usando a janela de clientes 
+	  ordenados pela data do pedido
+	   - variação da margem de lucro obtido com o pedido do cliente 
+	  em relação ao último pedido do cliente  
+	 */
+	customer_evolution AS (
+		SELECT 
+			customer_id,
+			order_id,
+			order_date,
+			order_date - LAG(order_date) OVER customer_by_order_date AS days_since_last_order,
+			ROUND(
+				(order_profit / NULLIF(order_sales, 0)) - 
+				(LAG(order_profit) OVER customer_by_order_date / 
+			 	NULLIF(LAG(order_sales) OVER customer_by_order_date, 0)), 
+				4
+			) AS customer_margin_variation
+		FROM customer_orders_agg
+		WINDOW customer_by_order_date AS (PARTITION BY customer_id ORDER BY order_date, order_id)			
 	)
-
+	
 SELECT 
-	cd.customer_id,
-	cd.order_id,
-	cd.order_date,
-	cd.sales,
-	co.order_sales,
-	cd.profit,
-	co.order_profit
-FROM cleaned_data cd 
-LEFT JOIN customer_orders_agg co
-	ON cd.order_id = co.order_id
-	AND cd.customer_id = co.customer_id
-LIMIT 20;
+	ce.customer_id,
+	ce.order_id,
+	ce.order_date,
+	ce.days_since_last_order,
+	ce.customer_margin_variation
+FROM customer_evolution ce
+ORDER BY customer_id, order_date
+LIMIT 100;
