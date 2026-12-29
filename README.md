@@ -1,6 +1,6 @@
 # 📊 Análise de Vendas e Rentabilidade — Superstore Sales
 
-> **Status do Projeto:** 🚧 Em desenvolvimento (Etapa de Pré-processamento e Transformação SQL)
+> **Status do Projeto:** 🚧 Em desenvolvimento (Etapa de Criação da `View`)
 
 ## Objetivo
 Analisar os dados históricos de vendas da *Superstore* para identificar padrões de faturamento, rentabilidade, impacto de descontos e desempenho por região e categoria de produtos.
@@ -19,7 +19,7 @@ Analisar os dados históricos de vendas da *Superstore* para identificar padrõe
 ## Roadmap do Projeto
 - [x] Ingestão dos dados brutos no PostgreSQL
 - [x] Diagnóstico inicial de qualidade (nulos e duplicidades)
-- [ ] Limpeza, tipagem e criação de novas métricas (*Feature Engineering*) no SQL
+- [x] Limpeza, tipagem e criação de novas métricas (*Feature Engineering*) no SQL
 - [ ] Criação da `View` final para consumo
 - [ ] Modelagem e construção do dashboard no Power BI
 - [ ] Documentação final de insights
